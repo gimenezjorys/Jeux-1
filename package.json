@@ -1,7 +1,7 @@
 {
   "name": "paint-train",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "A cosy pixel-art painting puzzle on rails.",
   "license": "MIT",
