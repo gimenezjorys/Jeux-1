@@ -31,6 +31,9 @@ export const fr: Record<StringKey, string> = {
   'map.hard': 'Difficile',
   'map.veryHard': 'Très difficile',
   'map.endless': 'Niveaux infinis',
+  'map.lockedTip': 'Termine d’abord le niveau {n}',
+  'map.legend': 'Difficile',
+  'map.legendVh': 'Très difficile',
   'map.endlessText': 'Les 100 niveaux sont finis ! De nouvelles images arrivent sans fin.',
 
   'chapter.0': 'Verger ensoleillé',
@@ -45,7 +48,7 @@ export const fr: Record<StringKey, string> = {
   'chapter.9': 'Terminus des étoiles',
 
   'game.level': 'Niveau {n}',
-  'game.daily': 'Défi du {date}',
+  'game.daily': 'Défi du jour · {date}',
   'game.hard': 'Difficile',
   'game.veryHard': 'Très difficile',
   'game.rails': 'Sur les rails',
@@ -61,6 +64,7 @@ export const fr: Record<StringKey, string> = {
   'tuto.dock': 'S’il lui reste de la peinture, il attend sur un quai. Touche-le pour le relancer',
   'tuto.win': 'Peins toute l’image pour gagner !',
   'tuto.gotIt': 'Compris',
+  'tuto.rails': 'Jusqu’à {n} wagonnets peuvent rouler en même temps',
 
   'intro.mystery.title': 'Wagonnets mystère',
   'intro.mystery.text': 'Un wagonnet « ? » ne révèle sa couleur qu’en arrivant en tête de file.',
@@ -73,7 +77,7 @@ export const fr: Record<StringKey, string> = {
   'booster.dock.text': 'Un quai supplémentaire pour ce niveau.',
   'booster.shuffle.name': 'Dépôt rangé',
   'booster.shuffle.text': 'Remet les wagonnets en attente dans un ordre plus malin (les chaînes sont retirées).',
-  'booster.rainbow.name': 'Wagonnet arc-en-ciel',
+  'booster.rainbow.name': 'Wagonnet arc‑en‑ciel',
   'booster.rainbow.text': 'Un wagonnet de 20 gouttes qui peint toutes les couleurs.',
   'booster.gift': 'Tu en reçois {n} gratuitement !',
   'booster.buy': 'Acheter pour {n}',
@@ -83,11 +87,14 @@ export const fr: Record<StringKey, string> = {
   'pause.title': 'Pause',
   'pause.resume': 'Reprendre',
   'pause.restart': 'Recommencer',
-  'pause.quit': 'Menu principal',
+  'pause.quit': 'Menu',
+  'pause.quitConfirm': 'Quitter ce niveau ? Ta progression dessus sera perdue.',
+  'pause.restartConfirm': 'Recommencer ce niveau depuis le début ?',
 
   'win.title': 'Image terminée !',
   'win.coins': '+{n} pièces',
   'win.bonus': 'Bonus sans aide +{n}',
+  'win.breakdown': 'Niveau {a} + bonus sans aide {b}',
   'win.next': 'Niveau suivant',
   'win.double': 'Voir une pub : pièces doublées',
   'win.menu': 'Menu',
@@ -100,6 +107,7 @@ export const fr: Record<StringKey, string> = {
   'lose.continueCoins': 'Continuer +1 quai ({n} pièces)',
   'lose.continueAd': 'Voir une pub : +1 quai',
   'lose.restart': 'Recommencer',
+  'lose.needCoins': 'Il te faut {n} pièces',
   'lose.menu': 'Menu',
 
   'settings.title': 'Réglages',
@@ -113,6 +121,7 @@ export const fr: Record<StringKey, string> = {
   'settings.reset': 'Réinitialiser la progression',
   'settings.resetConfirm': 'Effacer toute la progression, les pièces et l’album ? C’est définitif.',
   'settings.resetDone': 'Progression réinitialisée',
+  'settings.resetYes': 'Tout effacer',
   'settings.credits': 'Crédits',
   'settings.version': 'Version {v}',
 
@@ -142,6 +151,7 @@ export const fr: Record<StringKey, string> = {
   'shop.equipped': 'Utilisé',
   'shop.buy': '{n}',
   'shop.have': 'Tu en as {n}',
+  'shop.unlockAt': 'Débloqué au niveau {n}',
 
   'skin.rail-classic': 'Classique',
   'skin.rail-candy': 'Sucre d’orge',
@@ -152,8 +162,8 @@ export const fr: Record<StringKey, string> = {
   'skin.wagon-classic': 'Seau classique',
   'skin.wagon-steam': 'Petite vapeur',
   'skin.wagon-bubble': 'Bulle',
-  'skin.wagon-crate': 'Caisse en bois',
-  'skin.wagon-rocket': 'Fusée',
+  'skin.wagon-crate': 'Caisse',
+  'skin.wagon-rocket': 'Nez de fusée',
   'skin.wagon-cloud': 'Nuage',
 
   'daily.title': 'Défi du jour',
@@ -164,7 +174,7 @@ export const fr: Record<StringKey, string> = {
 
   'credits.title': 'Crédits',
   'credits.body':
-    'Conception, code, graphismes et sons : faits avec soin par l’équipe Paint Train.\nImages inspirées des Fluent Emoji de Microsoft (licence MIT).\nPolice : Fredoka (SIL Open Font License).\nTous les sons et la musique sont générés par le code.',
+    'Conception, code, graphismes et sons : l’équipe Paint Train.\nImages inspirées des Fluent Emoji de Microsoft (licence MIT).\nPolice : Fredoka (SIL Open Font License).\nTous les sons et la musique sont générés par le code.',
 
   'toast.saved': 'Sauvegardé',
   'toast.adFailed': 'Aucune pub disponible pour le moment',

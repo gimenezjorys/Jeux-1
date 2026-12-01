@@ -13,6 +13,8 @@ export interface Screen {
   /** True when the board canvas must be visible. */
   usesBoard?: boolean;
   onKey?: (e: KeyboardEvent) => void;
+  /** Called when the page becomes hidden (tab switch). */
+  onHide?: () => void;
 }
 
 let current: Screen | null = null;
@@ -82,9 +84,19 @@ export function dialog(opts: DialogOptions): { close: () => void; el: HTMLElemen
   if (opts.actions?.length) card.append(h('div', { class: 'actions' }, ...opts.actions));
   root().append(overlay);
   stack.push(overlay);
+  document.getElementById('toast')?.classList.remove('show');
   const first = card.querySelector<HTMLButtonElement>('.actions .btn');
   first?.focus({ preventScroll: true });
   return { close, el: card };
+}
+
+/** Closes the top-most closable dialog (Escape key). Returns true if one was closed. */
+export function closeTopDialog(): boolean {
+  const top = stack[stack.length - 1];
+  const x = top?.querySelector<HTMLButtonElement>('.dialog > .x');
+  if (!x) return false;
+  x.click();
+  return true;
 }
 
 export function closeAllDialogs(): void {
@@ -95,17 +107,18 @@ export function dialogOpen(): boolean {
   return stack.length > 0;
 }
 
-export function confirmDialog(text: string, yes: string, no: string): Promise<boolean> {
+export function confirmDialog(text: string, yes: string, no: string, title?: string, danger = false): Promise<boolean> {
   return new Promise((resolve) => {
     let answered = false;
     const d = dialog({
+      title,
       body: [text],
       actions: [
         button(yes, () => {
           answered = true;
           d.close();
           resolve(true);
-        }, 'btn pink'),
+        }, danger ? 'btn danger' : 'btn teal'),
         button(no, () => {
           answered = true;
           d.close();

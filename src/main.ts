@@ -8,7 +8,7 @@ import { initGameScreen, setAlbumKeys, activeSession, startCustom, startLevel } 
 import { Session } from './game/session.ts';
 import { expand } from './engine/solver.ts';
 import { showMenu } from './ui/screens.ts';
-import { currentScreen, dialogOpen } from './ui/router.ts';
+import { currentScreen, dialogOpen, closeTopDialog } from './ui/router.ts';
 import { loadImages } from './content/levels.ts';
 
 async function boot(): Promise<void> {
@@ -39,15 +39,24 @@ async function boot(): Promise<void> {
     audio.unlock();
     if (app.save.settings.music) audio.startMusic();
   };
-  window.addEventListener('pointerdown', unlock, { capture: true });
+  // pointerup / touchend / keydown carry the browser's user activation (pointerdown does not on touch)
+  window.addEventListener('pointerup', unlock, { capture: true });
+  window.addEventListener('touchend', unlock, { capture: true });
   window.addEventListener('keydown', unlock, { capture: true });
   document.addEventListener('visibilitychange', () => {
     audio.setSuspended(document.hidden);
     const s = activeSession;
-    if (document.hidden && s && s.status === 'playing' && !dialogOpen()) s.setPaused(true);
-    if (!document.hidden && s && s.status === 'playing' && !dialogOpen()) s.setPaused(false);
+    // show the pause dialog: the player resumes when ready
+    if (document.hidden && s && s.status === 'playing' && !dialogOpen()) currentScreen()?.onHide?.();
   });
-  window.addEventListener('keydown', (e) => currentScreen()?.onKey?.(e));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (closeTopDialog()) return;
+      if (!dialogOpen()) currentScreen()?.onHide?.();
+      return;
+    }
+    currentScreen()?.onKey?.(e);
+  });
   // no context menu / pinch zoom
   window.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('gesturestart', (e) => e.preventDefault());

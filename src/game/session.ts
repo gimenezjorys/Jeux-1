@@ -62,6 +62,7 @@ export class Session {
     this.applyLook();
     renderer.onLand = (_cell, _color) => this.onLand();
     if (this.tutorial === 1) this.hooks.onTip('tuto.tap');
+    if (this.tutorial === 3) this.hooks.onTip('tuto.rails');
   }
 
   applyLook(): void {
@@ -192,7 +193,7 @@ export class Session {
       return;
     }
     this.idleT += dt;
-    const delay = this.tutorial === 1 ? 0.2 : 4;
+    const delay = this.tutorial === 1 ? 0.2 : 1.5;
     if (this.idleT < delay) {
       this.renderer.hint = null;
       return;
@@ -214,7 +215,6 @@ export class Session {
   }
 
   act(hit: Hit): void {
-    audio.unlock();
     const g = this.game;
     if (hit.kind === 'file') {
       const head = g.head(hit.index);

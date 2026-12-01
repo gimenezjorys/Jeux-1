@@ -188,16 +188,16 @@ export function quantize(
     return best;
   });
   // Readability: push apart colours that are still too close (in lightness), keeping hue.
-  const sep = opts.separate ?? 30;
+  const sep = opts.separate ?? 38;
   const outLab = plabs.map((l) => [...l] as Lab);
-  for (let it = 0; it < 30; it++) {
+  for (let it = 0; it < 60; it++) {
     let moved = false;
     for (let i = 0; i < outLab.length; i++)
       for (let j = i + 1; j < outLab.length; j++) {
         const d = deltaE(outLab[i], outLab[j]);
         if (d >= sep) continue;
         const [a, b] = outLab[i][0] >= outLab[j][0] ? [outLab[i], outLab[j]] : [outLab[j], outLab[i]];
-        const push = Math.min(4, (sep - d) / 2 + 0.5);
+        const push = Math.min(3, (sep - d) / 2 + 0.5);
         a[0] = Math.min(97, a[0] + push);
         b[0] = Math.max(12, b[0] - push);
         moved = true;

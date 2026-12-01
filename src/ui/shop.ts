@@ -6,7 +6,7 @@ import { getApp, persist, spendCoins } from '../app.ts';
 import { t, type StringKey } from '../i18n/index.ts';
 import { audio } from '../audio/audio.ts';
 import { RAIL_SKINS, WAGON_SKINS } from '../content/themes.ts';
-import { BOOSTERS, BOOSTER_PRICE } from '../content/economy.ts';
+import { BOOSTERS, BOOSTER_PRICE, BOOSTER_UNLOCK } from '../content/economy.ts';
 
 type Tab = 'rails' | 'wagons' | 'boosters';
 let tab: Tab = 'rails';
@@ -51,8 +51,8 @@ export function showShop(back: () => void): void {
         const equipped = tab === 'rails' ? save.railSkin === skin.id : save.wagonSkin === skin.id;
         const preview =
           tab === 'rails'
-            ? railCanvas(RAIL_SKINS.find((s) => s.id === skin.id)!, 120, 80)
-            : wagonCanvas('#4fb3f6', 10, 120, 80, WAGON_SKINS.find((s) => s.id === skin.id)!);
+            ? railCanvas(RAIL_SKINS.find((s) => s.id === skin.id)!, 150, 96)
+            : wagonCanvas(['#4fb3f6', '#ff8a5b', '#4cc38a', '#b388ff', '#ff7aa8', '#ffc93c'][list.indexOf(skin as never) % 6], 10, 150, 96, WAGON_SKINS.find((s) => s.id === skin.id)!);
         let action: HTMLElement;
         if (equipped) action = h('span', { class: 'pill' }, t('shop.equipped'));
         else if (owned)
@@ -67,7 +67,7 @@ export function showShop(back: () => void): void {
             save.owned.push(skin.id);
             if (tab === 'rails') save.railSkin = skin.id;
             else save.wagonSkin = skin.id;
-          }), 'btn small', { disabled: save.coins < skin.price });
+          }), `btn small${save.coins < skin.price ? ' poor' : ''}`);
         grid.append(h('div', { class: `item${equipped ? ' equipped' : ''}` }, preview, h('div', {}, t(`skin.${skin.id}` as StringKey)), action));
       }
     } else {
@@ -80,9 +80,9 @@ export function showShop(back: () => void): void {
             h('div', {}, t(`booster.${id}.name` as StringKey)),
             h('div', { class: 'small-note', style: 'font-weight:500' }, t(`booster.${id}.text` as StringKey)),
             h('div', { class: 'small-note' }, t('shop.have', { n: save.boosters[id] })),
-            button(priceLabel(BOOSTER_PRICE[id]), () => buy(BOOSTER_PRICE[id], () => (save.boosters[id] += 1)), 'btn small', {
-              disabled: save.coins < BOOSTER_PRICE[id],
-            }),
+            save.unlocked >= BOOSTER_UNLOCK[id]
+              ? button(priceLabel(BOOSTER_PRICE[id]), () => buy(BOOSTER_PRICE[id], () => (save.boosters[id] += 1)), `btn small${save.coins < BOOSTER_PRICE[id] ? ' poor' : ''}`)
+              : h('span', { class: 'pill' }, t('shop.unlockAt', { n: BOOSTER_UNLOCK[id] })),
           ),
         );
       }

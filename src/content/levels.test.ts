@@ -36,7 +36,8 @@ describe('fixed levels', () => {
       expect(l.files.length).toBeLessThanOrEqual(4);
       expect(l.tier).toBe(tierFor(n));
       for (const f of l.files) for (const w of f) expect(w.drops).toBeGreaterThan(0);
-      if (n <= 3) expect(l.palette.length, l.id).toBe(2);
+      if (n === 1) expect(l.palette.length, l.id).toBe(2);
+      if (n === 2 || n === 3) expect(l.stats!.minDocks, l.id).toBeGreaterThanOrEqual(1);
       const mystery = l.files.some((f) => f.some((w) => w.mystery));
       const double = !!l.coats?.some((k) => k > 1);
       const links = l.files.some((f) => f.some((w) => w.link !== undefined));

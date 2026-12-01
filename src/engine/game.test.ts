@@ -194,7 +194,7 @@ describe('depot, rails and docks', () => {
     expect(g.stuck).toBe(0);
     g.continueWithExtraDock();
     expect(g.status).toBe('playing');
-    expect(g.docks).toEqual([0]);
+    expect(g.docks).toEqual([0, -1]);
     g.launchFile(1);
     g.runUntilIdle();
     g.launchDock(0);
@@ -259,6 +259,15 @@ describe('depot, rails and docks', () => {
     expect(ids).toEqual([0, 1, 2, 3]);
     expect(g.wagons.every((w) => w.link === -1)).toBe(true);
     g.files.forEach((f, fi) => f.forEach((id) => expect(g.wagons[id].file).toBe(fi)));
+  });
+
+  it('a wagon that empties on the winning drop leaves the rails', () => {
+    const g = new Game(lvl(['0'], [[W(0, 1)]]));
+    g.launchFile(0);
+    g.runUntilIdle();
+    expect(g.status).toBe('won');
+    expect(g.rail.length).toBe(0);
+    expect(g.wagons[0].state).toBe('gone');
   });
 
   it('emits colorDone and won', () => {

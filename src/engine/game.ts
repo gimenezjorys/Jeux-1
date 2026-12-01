@@ -362,9 +362,11 @@ export class Game {
     this.docks.push(-1);
   }
 
-  /** After a "station full" loss: add a dock, park the stuck wagon, resume. */
+  /** After a "station full" loss: park the stuck wagon on a new dock, add one free dock, resume. */
   continueWithExtraDock(): void {
     if (this.status !== 'lost' || this.stuck < 0) return;
+    // one dock for the stuck wagon + one free dock, so the player really gets room
+    this.addDock();
     this.addDock();
     const w = this.wagons[this.stuck];
     this.stuck = -1;
@@ -436,12 +438,16 @@ export class Game {
       const c = geo.firstTarget(w.pos, this.color, this.paint, this.need);
       if (c >= 0 && (w.rainbow || this.color[c] === w.color)) {
         this.paintCell(w, c);
-        if (this.status !== 'playing') return;
         if (w.drops <= 0) {
           w.state = 'gone';
           this.rail.splice(i, 1);
           i--;
           this.emit({ t: 'empty', wagon: w.id, station: w.pos });
+        }
+        if (this.remainingCoats === 0) {
+          this.status = 'won';
+          this.emit({ t: 'won' });
+          return;
         }
       }
     }
@@ -468,10 +474,6 @@ export class Game {
     const done = this.paint[c] >= this.need[c];
     this.emit({ t: 'paint', wagon: w.id, cell: c, station: w.pos, coat: this.paint[c], done });
     if (this.colorRemaining[col] === 0) this.emit({ t: 'colorDone', color: col });
-    if (this.remainingCoats === 0) {
-      this.status = 'won';
-      this.emit({ t: 'won' });
-    }
   }
 
   private endLap(w: Wagon): void {

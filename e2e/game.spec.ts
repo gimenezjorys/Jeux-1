@@ -178,3 +178,20 @@ test('daily challenge starts', async ({ page }) => {
   await expect(page.getByTestId('level-title')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('keyboard: P pauses, Escape closes the dialog', async ({ page }) => {
+  await boot(page);
+  await page.getByTestId('play').click();
+  await expect(page.getByTestId('level-title')).toBeVisible();
+  await page.keyboard.press('p');
+  await expect(page.getByTestId('resume')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('resume')).toHaveCount(0);
+});
+
+test('locked levels give feedback on the map', async ({ page }) => {
+  await boot(page);
+  await page.getByTestId('map').click();
+  await page.locator('[data-level="5"]').click();
+  await expect(page.locator('#toast')).toHaveClass(/show/);
+});

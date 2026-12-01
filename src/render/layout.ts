@@ -78,15 +78,15 @@ export function computeLayout(
   const gx = boardArea.x + (boardArea.w - gw) / 2;
   const gy = boardArea.y + (boardArea.h - gh) / 2;
   const ro = cs * 1.05 + Math.max(0, 10 - cs) * 0.6;
-  const railWagon = Math.max(18, Math.min(38, cs * 1.55));
+  const railWagon = Math.max(22, Math.min(40, cs * 1.7));
   const m = ro + railWagon * 0.62;
   const board = { x: gx - m, y: gy - m, w: gw + m * 2, h: gh + m * 2, r: Math.min(28, m * 0.8) };
 
   // side panel: docks row, counter, depot, booster bar
-  const dockRowH = Math.min(70, Math.max(52, side.h * 0.2));
+  const dockRowH = Math.min(Math.max(70, H * 0.08), Math.max(52, side.h * 0.2));
   const docksPanel = { x: side.x, y: side.y, w: side.w, h: dockRowH };
   const slots = Math.max(nDocks, 5);
-  const dockSize = Math.min(54, (side.w - 16) / slots - 8, dockRowH - 14);
+  const dockSize = Math.min(Math.max(54, H * 0.06), (side.w - 16) / slots - 8, dockRowH - 14);
   const docks: Pt[] = [];
   const gap = (side.w - dockSize * nDocks) / (nDocks + 1);
   for (let i = 0; i < nDocks; i++)
@@ -105,7 +105,7 @@ export function computeLayout(
   }
   const depotPanel = { x: side.x, y: depotTop, w: side.w, h: Math.max(60, depotBottom - depotTop) };
   const colW = depotPanel.w / nFiles;
-  const depotWagon = Math.max(30, Math.min(62, colW * 0.62, depotPanel.h / 2.6));
+  const depotWagon = Math.max(30, Math.min(Math.max(62, H * 0.075), colW * 0.62, depotPanel.h / 2.6));
   const slotStep = depotWagon * 1.08;
   const visibleSlots = Math.max(1, Math.floor((depotPanel.h - depotWagon * 0.5) / slotStep));
   const files: Pt[] = [];

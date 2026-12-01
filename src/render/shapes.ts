@@ -120,6 +120,7 @@ export function drawWagon(ctx: CanvasRenderingContext2D, x: number, y: number, s
   ctx.save();
   ctx.translate(x, y);
   if (look.tilt) ctx.rotate(look.tilt);
+  const alpha0 = ctx.globalAlpha;
   if (look.dim) ctx.globalAlpha *= 0.55;
   const w = s;
   const h = s * 0.82;
@@ -245,6 +246,7 @@ export function drawWagon(ctx: CanvasRenderingContext2D, x: number, y: number, s
   ctx.fillText(label, 0, ty);
   // colour-blind symbol badge
   if (look.symbol !== undefined && look.symbol >= 0 && !look.hidden && !look.rainbow) {
+    ctx.globalAlpha = alpha0;
     const r = s * 0.15;
     const sx = w * 0.36;
     const sy = by + bh * 0.02;
@@ -259,5 +261,35 @@ export function drawWagon(ctx: CanvasRenderingContext2D, x: number, y: number, s
     symbolPath(ctx, look.symbol, sx, sy, r * 0.8);
     ctx.fill();
   }
+  ctx.restore();
+}
+
+const spriteCache = new Map<string, HTMLCanvasElement>();
+
+/**
+ * Same as drawWagon but caches the static drawing in an offscreen canvas
+ * (tilt/alpha are applied when blitting). Much cheaper for many wagons.
+ */
+export function drawWagonCached(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, look: WagonLook): void {
+  const scale = ctx.getTransform().a || 1;
+  const size = Math.round(s * scale);
+  if (size < 4) return;
+  const key = `${size}|${look.color}|${look.drops}|${look.hidden ? 1 : 0}|${look.rainbow ? 1 : 0}|${look.symbol ?? -1}|${look.skin.shape}|${look.facing ?? -1}|${look.dim ? 1 : 0}|${look.glow ?? ''}`;
+  let c = spriteCache.get(key);
+  if (!c) {
+    if (spriteCache.size > 600) spriteCache.clear();
+    c = document.createElement('canvas');
+    const pad = Math.ceil(size * 0.9);
+    c.width = size + pad * 2;
+    c.height = size + pad * 2;
+    const g = c.getContext('2d')!;
+    drawWagon(g, c.width / 2, c.height / 2, size, { ...look, tilt: 0 });
+    spriteCache.set(key, c);
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  if (look.tilt) ctx.rotate(look.tilt);
+  const w = c.width / scale;
+  ctx.drawImage(c, -w / 2, -w / 2 * (c.height / c.width), w, (c.height / scale));
   ctx.restore();
 }

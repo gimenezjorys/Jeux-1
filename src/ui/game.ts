@@ -1,6 +1,6 @@
 /** In-game screen: HUD, booster bar, tutorial tips and end-of-level dialogs. */
 import { h, button, svg, ICONS, BOOSTER_SVG, COIN_SVG, toast } from './dom.ts';
-import { show, dialog, closeAllDialogs, dialogOpen, type Screen } from './router.ts';
+import { show, dialog, closeAllDialogs, dialogOpen, confirmDialog, type Screen } from './router.ts';
 import { coinPill, refreshCoins, pictureCanvas, wagonCanvas } from './common.ts';
 import { Session, type SessionKind } from '../game/session.ts';
 import type { BoardRenderer } from '../render/board.ts';
@@ -69,6 +69,8 @@ function launch(level: LevelDef, kind: SessionKind): void {
   let tipEl: HTMLElement | null = null;
   let boosterEls: Partial<Record<BoosterId, HTMLButtonElement>> = {};
   let adContinues = 0;
+  const boosterLevel = kind.kind === 'daily' ? 0 : kind.n;
+  let tipTimer = 0;
 
   const hud = h('div', { class: 'hud' });
   hud.style.setProperty('--hud-ink', CHAPTERS[chapterOf(kind.n)].ink);
@@ -95,24 +97,34 @@ function launch(level: LevelDef, kind: SessionKind): void {
     tipEl?.remove();
     tipEl = null;
     if (!key) return;
-    tipEl = h('div', { class: 'tip', 'data-testid': 'tip' }, t(key));
+    const params = key === 'tuto.rails' ? { n: level.railCap } : undefined;
+    tipEl = h('div', { class: 'tip', 'data-testid': 'tip' }, t(key, params));
     positionTip();
     el.append(tipEl);
+    clearTimeout(tipTimer);
+    const mine = tipEl;
+    tipTimer = window.setTimeout(() => {
+      mine.classList.add('fade');
+      setTimeout(() => mine.remove(), 400);
+      if (tipEl === mine) tipEl = null;
+    }, 7000);
   };
   const positionTip = () => {
     if (!tipEl || !r.L) return;
     const L = r.L;
-    tipEl.style.top = `${Math.max(HUD_H - 2, L.board.y - 8)}px`;
+    // just below the board, over the dock tray (never over the picture)
+    tipEl.style.top = `${L.board.y + L.board.h + 2}px`;
     tipEl.style.left = L.landscape ? `${L.board.x + L.board.w / 2}px` : '50%';
+    void HUD_H;
   };
 
   const renderBoosters = () => {
     bar.replaceChildren();
     boosterEls = {};
-    const anyUnlocked = BOOSTERS.some((id) => boosterUnlocked(id, kind.n));
+    const anyUnlocked = BOOSTERS.some((id) => boosterUnlocked(id, boosterLevel));
     bar.style.display = anyUnlocked ? '' : 'none';
     for (const id of BOOSTERS) {
-      const unlocked = boosterUnlocked(id, kind.n);
+      const unlocked = boosterUnlocked(id, boosterLevel);
       const count = app.save.boosters[id];
       const b = h(
         'button',
@@ -120,6 +132,7 @@ function launch(level: LevelDef, kind: SessionKind): void {
           class: `booster${unlocked ? '' : ' locked'}`,
           type: 'button',
           'aria-label': t(`booster.${id}.name` as StringKey),
+          title: unlocked ? t(`booster.${id}.name` as StringKey) : `${t(`booster.${id}.name` as StringKey)} · ${t('shop.unlockAt', { n: BOOSTER_UNLOCK[id] })}`,
           'data-testid': `booster-${id}`,
         },
         svg(BOOSTER_SVG[id], 'bicon'),
@@ -147,9 +160,9 @@ function launch(level: LevelDef, kind: SessionKind): void {
   };
 
   const useBooster = (id: BoosterId) => {
-    if (!boosterUnlocked(id, kind.n)) {
+    if (!boosterUnlocked(id, boosterLevel)) {
       audio.play('error');
-      toast(t('common.locked') + ' · ' + t('menu.level', { n: BOOSTER_UNLOCK[id] }));
+      toast(t('shop.unlockAt', { n: BOOSTER_UNLOCK[id] }));
       return;
     }
     if (!session.canUseBooster(id)) {
@@ -224,11 +237,13 @@ function launch(level: LevelDef, kind: SessionKind): void {
         h(
           'div',
           { class: 'row' },
-          button([svg(ICONS.restart), t('pause.restart')], () => {
+          button([svg(ICONS.restart), t('pause.restart')], async () => {
+            if (session.game.wagons.some((w) => w.state !== 'queue') && !(await confirmDialog(t('pause.restartConfirm'), t('pause.restart'), t('common.cancel')))) return;
             closeAllDialogs();
             restart();
           }, 'btn ghost'),
-          button([svg(ICONS.home), t('pause.quit')], () => {
+          button([svg(ICONS.home), t('pause.quit')], async () => {
+            if (session.game.wagons.some((w) => w.state !== 'queue') && !(await confirmDialog(t('pause.quitConfirm'), t('pause.quit'), t('common.cancel')))) return;
             closeAllDialogs();
             quit();
           }, 'btn ghost', { 'data-testid': 'quit' }),
@@ -298,7 +313,7 @@ function launch(level: LevelDef, kind: SessionKind): void {
     let doubled = false;
     const reward = h('div', { class: 'reward', 'data-testid': 'win-coins' }, svg(COIN_SVG, 'coin'), t('win.coins', { n: coins }));
     const actions: HTMLElement[] = [];
-    const next = button([t(kind.kind === 'level' ? 'win.next' : 'win.menu'), svg(ICONS.play)], async () => {
+    const next = button(kind.kind === 'level' ? [t('win.next'), svg(ICONS.play)] : [svg(ICONS.home), t('win.menu')], async () => {
       d.close();
       if (kind.kind === 'level') {
         if (!doubled) await app.platform.showMidgame();
@@ -335,7 +350,7 @@ function launch(level: LevelDef, kind: SessionKind): void {
         h('div', { class: 'picture-frame' }, pic),
         h('p', { class: 'small-note' }, t('win.album', { name: imageName(level.image) })),
         reward,
-        bonus ? h('p', { class: 'small-note' }, t('win.bonus', { n: bonus })) : '',
+        bonus ? h('p', { class: 'small-note' }, t('win.breakdown', { a: winCoins(level.tier), b: bonus })) : '',
         ...extra,
       ],
       actions,
@@ -364,6 +379,7 @@ function launch(level: LevelDef, kind: SessionKind): void {
         cont();
       }, 'btn teal', { disabled: app.save.coins < CONTINUE_COST, 'data-testid': 'continue-coins' }),
     );
+    if (app.save.coins < CONTINUE_COST) actions.push(h('p', { class: 'small-note', style: 'margin:-6px 0 0' }, t('lose.needCoins', { n: CONTINUE_COST })));
     if (adsBlocked()) actions.push(h('p', { class: 'small-note' }, t('toast.adblock')));
     if (rewardedAvailable() && adContinues < 2) {
       actions.push(
@@ -415,10 +431,22 @@ function launch(level: LevelDef, kind: SessionKind): void {
   const onPointer = (e: PointerEvent) => {
     if (dialogOpen()) return;
     if (e.target !== document.getElementById('board') && e.target !== el) return;
-    audio.unlock();
     session.tap(e.clientX, e.clientY);
   };
   window.addEventListener('pointerdown', onPointer);
+  // desktop: pointer cursor over tappable wagons
+  const canvasEl = document.getElementById('board') as HTMLCanvasElement;
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    const hit = dialogOpen() ? null : r.hit(e.clientX, e.clientY);
+    let ok = false;
+    if (hit && session.status === 'playing') {
+      ok = hit.kind === 'file' ? session.game.canLaunchFile(hit.index) === 'ok' : session.game.docks[hit.index] >= 0;
+    }
+    r.hover = ok ? hit : null;
+    canvasEl.style.cursor = ok ? 'pointer' : 'default';
+  };
+  window.addEventListener('pointermove', onMove);
 
   const screen: Screen = {
     el,
@@ -432,14 +460,21 @@ function launch(level: LevelDef, kind: SessionKind): void {
     },
     destroy: () => {
       window.removeEventListener('pointerdown', onPointer);
+      window.removeEventListener('pointermove', onMove);
+      canvasEl.style.cursor = 'default';
+      clearTimeout(tipTimer);
       if (activeSession === session) activeSession = null;
     },
     onKey: (e) => {
       if (dialogOpen()) return;
       const k = e.key;
       if (k >= '1' && k <= '4') session.act({ kind: 'file', index: Number(k) - 1 });
-      else if (k === 'p' || k === 'P' || k === ' ') pause();
+      else if (k === 'p' || k === 'P' || k === ' ') {
+        e.preventDefault();
+        pause();
+      }
     },
+    onHide: () => pause(),
   };
   renderBoosters();
   show(screen);

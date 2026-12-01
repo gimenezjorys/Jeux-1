@@ -13,6 +13,7 @@ export const LINKS_FROM = 40;
 
 export function tierFor(n: number): Tier {
   if (n <= 3) return 0;
+  if (n < 10 && n % 5 === 0) return 1; // no "Hard" badge before level 10
   if (n % 10 === 0) return 3;
   if (n % 5 === 0) return 2;
   const r = n % 5;
@@ -75,7 +76,7 @@ export function paramAttempts(n: number, tier: Tier, seed: number): GenParams[] 
   };
   const grid: { noise: number; disorder: number; docks: number }[] = [];
   if (tier === 0) {
-    for (const noise of [0, 1, 2, 3]) grid.push({ noise, disorder: noise, docks: 5 });
+    for (const noise of n <= 3 ? [2, 4, 6, 8] : [0, 1, 2, 3]) grid.push({ noise, disorder: n <= 3 ? 3 : noise, docks: 5 });
   } else if (tier === 1) {
     for (const docks of [5, 4]) for (const noise of [3, 5, 8, 12]) grid.push({ noise, disorder: 4, docks });
   } else if (tier === 2) {

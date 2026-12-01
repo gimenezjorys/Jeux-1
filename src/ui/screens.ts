@@ -68,9 +68,7 @@ export function showMenu(): void {
         button([svg(ICONS.shop), t('menu.shop')], () => showShop(showMenu), 'btn teal', { 'data-testid': 'shop' }),
       ),
       dailyBtn,
-      save.daily.streak > 0 && save.daily.last
-        ? h('div', { class: 'streak' }, svg(ICONS.flame), t('menu.streak', { n: save.daily.streak }))
-        : null,
+      h('div', { class: 'streak' }, ...(save.daily.streak > 0 && save.daily.last ? [svg(ICONS.flame), t('menu.streak', { n: save.daily.streak })] : [])),
     ),
   );
   show({
@@ -131,12 +129,19 @@ export function showMap(): void {
       const b = h('button', { class: cls, type: 'button', 'aria-label': t('menu.level', { n }), 'data-level': n }, locked ? svg(ICONS.lock) : String(n));
       if (tier >= 2) b.append(h('span', { class: `tag${tier === 3 ? ' vh' : ''}`, title: tier === 3 ? t('map.veryHard') : t('map.hard') }));
       if (done) b.append(h('span', { class: 'done-mark' }, svg(ICONS.check)));
-      if (!locked)
-        b.addEventListener('click', () => {
-          audio.unlock();
-          audio.play('click');
-          startLevel(n);
-        });
+      b.addEventListener('click', () => {
+        audio.unlock();
+        if (locked) {
+          audio.play('error');
+          b.classList.remove('shake');
+          void b.offsetWidth;
+          b.classList.add('shake');
+          toast(t('map.lockedTip', { n: save.unlocked }));
+          return;
+        }
+        audio.play('click');
+        startLevel(n);
+      });
       if (n === save.unlocked) currentEl = b;
       grid.append(b);
     }
@@ -166,6 +171,9 @@ export function showMap(): void {
       ),
     );
   }
+  inner.prepend(
+    h('div', { class: 'legend' }, h('span', { class: 'ldot' }), t('map.legend'), h('span', { class: 'ldot vh' }), t('map.legendVh')),
+  );
   const scroll = h('div', { class: 'scroll' }, inner);
   const el = h('div', { class: 'screen page' }, topBar(t('map.title'), showMenu), scroll);
   show({ el });
@@ -212,12 +220,12 @@ export function showSettings(back: () => void = showMenu): void {
     { class: 'card' },
     toggle('sfx', t('settings.sfx')),
     toggle('music', t('settings.music')),
-    toggle('haptics', t('settings.haptics')),
+    navigator.maxTouchPoints > 0 ? toggle('haptics', t('settings.haptics')) : null,
     toggle('colorblind', t('settings.colorblind'), t('settings.colorblindHint')),
     h('div', { class: 'setting' }, h('span', {}, t('settings.language')), langSeg),
   );
   const resetBtn = button(t('settings.reset'), async () => {
-    const ok = await confirmDialog(t('settings.resetConfirm'), t('common.yes'), t('common.cancel'));
+    const ok = await confirmDialog(t('settings.resetConfirm'), t('settings.resetYes'), t('common.cancel'), t('settings.reset'), true);
     if (!ok) return;
     const keep = app.save.settings;
     app.save = app.store.reset();

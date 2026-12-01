@@ -18,7 +18,7 @@ const data = JSON.parse(readFileSync('src/content/images.json', 'utf8')) as Imag
 const byKey = new Map(data.images.map((i) => [i.key, i]));
 
 /** Hand-picked simple pictures for the tutorial levels. */
-const TUTORIAL = ['cherries', 'tangerine', 'red-apple'];
+const TUTORIAL = ['cherries', 'fire', 'tulip'];
 
 function colorsAt(e: ImageEntry, size: number): number {
   return pickSize(e, size)?.p.length ?? 0;
@@ -29,7 +29,7 @@ const rngPick = new Rng(2026);
 const pools = new Map<string, ImageEntry[]>();
 for (const col of COLLECTIONS)
   pools.set(col, rngPick.shuffle(data.images.filter((i) => i.col === col && !TUTORIAL.includes(i.key))));
-let colCursor = 0;
+let colCursor = 3;
 
 function candidatesFor(n: number, count: number): ImageEntry[] {
   const tier = tierFor(n);
@@ -63,6 +63,8 @@ function distance(lv: LevelDef, n: number): number {
   let d = tr < lo ? lo - tr : tr > hi ? tr - hi : 0;
   const minW = n <= 3 ? 8 : n <= 20 ? 14 : 20;
   if (lv.stats!.wagons < minW) d += (minW - lv.stats!.wagons) * 0.05;
+  // tutorial levels 2-3 must make one wagon come back to a dock (to teach docks)
+  if ((n === 2 || n === 3) && lv.stats!.minDocks < 1) d += 1;
   return d;
 }
 

@@ -7,8 +7,8 @@ import type { Game } from '../engine/game.ts';
 import type { GameEvent, Wagon } from '../engine/types.ts';
 import { CHAPTERS, type ChapterTheme, type RailSkin, type WagonSkin } from '../content/themes.ts';
 import { computeLayout, loopPoint, stationPoint, type Layout, type Pt } from './layout.ts';
-import { mix, shade } from './colors.ts';
-import { drawWagon, rr, symbolPath } from './shapes.ts';
+import { mix, shade, luminance } from './colors.ts';
+import { drawWagonCached, rr, symbolPath } from './shapes.ts';
 
 export type Hit = { kind: 'file'; index: number } | { kind: 'dock'; index: number };
 
@@ -84,6 +84,8 @@ export class BoardRenderer {
   private time = 0;
   /** Tutorial hint target. */
   hint: Hit | null = null;
+  /** Mouse hover target (desktop). */
+  hover: Hit | null = null;
   /** 0..1 progress of the final reveal shimmer, or -1. */
   reveal = -1;
   /** Callback when a paint drop lands (sound/haptics). */
@@ -377,9 +379,15 @@ export class BoardRenderer {
     const inset = s * 0.06;
     const need = this.game.need[i];
     const inset2 = s * 0.1;
-    ctx.fillStyle = mix(col, this.theme.board, 0.56);
+    const light = luminance(col) > 0.7;
+    ctx.fillStyle = light ? mix(col, '#d9cfc4', 0.35) : mix(col, this.theme.board, 0.56);
     rr(ctx, x + inset2, y + inset2, s - inset2 * 2, s - inset2 * 2, s * 0.24);
     ctx.fill();
+    if (s >= 8) {
+      ctx.strokeStyle = 'rgba(90,60,40,0.10)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
     void inset;
     if (need > 1) {
       // double coat: diagonal stripes
@@ -542,6 +550,12 @@ export class BoardRenderer {
       }
       case 'colorDone':
         this.shake(5, 0.35);
+        break;
+      case 'won':
+        for (const id of g.rail) {
+          const v = this.vis.get(id);
+          if (v) v.vanish = 0.45;
+        }
         break;
       case 'stuck':
         this.dockFlash = 1.2;
@@ -743,20 +757,40 @@ export class BoardRenderer {
     const cap = g.railCap;
     if (this.counterFlash > 0) this.counterFlash -= dt;
     const flash = this.counterFlash > 0 && Math.floor(this.counterFlash * 8) % 2 === 0;
-    const w = 74;
-    const h = 24;
-    ctx.fillStyle = flash ? '#ff6b6b' : n >= cap ? '#ffb38a' : 'rgba(255,255,255,0.85)';
-    rr(ctx, L.counter.x - w / 2, L.counter.y - h / 2, w, h, h / 2);
+    const h = 26;
+    const dotsW = cap * 13;
+    const w = dotsW + 74;
+    const x0 = L.counter.x - w / 2;
+    ctx.fillStyle = flash ? '#ff6b6b' : n >= cap ? '#ffd2b8' : 'rgba(255,255,255,0.9)';
+    rr(ctx, x0, L.counter.y - h / 2, w, h, h / 2);
     ctx.fill();
-    // dots
-    const r = 4.2;
+    // little rail icon: two rails + sleepers
+    const ix = x0 + 16;
+    const iy = L.counter.y;
+    ctx.strokeStyle = flash ? '#ffffff' : '#8a7364';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(ix - 8, iy - 3);
+    ctx.lineTo(ix + 8, iy - 3);
+    ctx.moveTo(ix - 8, iy + 3);
+    ctx.lineTo(ix + 8, iy + 3);
+    for (let k = -6; k <= 6; k += 4) {
+      ctx.moveTo(ix + k, iy - 6);
+      ctx.lineTo(ix + k, iy + 6);
+    }
+    ctx.stroke();
     for (let i = 0; i < cap; i++) {
-      const x = L.counter.x - w / 2 + 14 + i * ((w - 28) / Math.max(1, cap - 1));
+      const x = x0 + 34 + i * 13;
       ctx.beginPath();
-      ctx.arc(x, L.counter.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = i < n ? (flash ? '#ffffff' : this.theme.accent) : 'rgba(120,100,90,0.25)';
+      ctx.arc(x, iy, 4.6, 0, Math.PI * 2);
+      ctx.fillStyle = i < n ? (flash ? '#ffffff' : this.theme.accent) : 'rgba(120,100,90,0.22)';
       ctx.fill();
     }
+    ctx.fillStyle = flash ? '#ffffff' : '#5b4636';
+    ctx.font = '700 13px Fredoka Variable, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${n}/${cap}`, x0 + w - 10, iy + 1);
   }
 
   private drawDockFlash(ctx: CanvasRenderingContext2D, dt: number): void {
@@ -818,7 +852,7 @@ export class BoardRenderer {
     const counts = g.files.map((f) => f.length);
     for (const w of g.wagons) {
       let v = this.vis.get(w.id);
-      if (w.state === 'gone') {
+      if (w.state === 'gone' || (g.status === 'won' && w.state === 'rail' && v && v.vanish > 0)) {
         if (v && v.vanish > 0) {
           v.vanish -= dt;
           order.push({ w, v, size: L.railWagon, facing: -1, head: false, depth: 3 });
@@ -882,7 +916,7 @@ export class BoardRenderer {
       }
       let scale = 1;
       let alpha = 1;
-      if (w.state === 'gone') {
+      if (w.state === 'gone' || (g.status === 'won' && w.state === 'rail')) {
         const t = Math.max(0, v.vanish) / 0.45;
         scale = 1 + (1 - t) * 0.5;
         alpha = t;
@@ -892,6 +926,10 @@ export class BoardRenderer {
         tilt += Math.sin(this.time * 14) * 0.08;
       }
       ctx.globalAlpha = alpha;
+      if (this.hover && ((this.hover.kind === 'file' && o.head && w.file === this.hover.index) || (this.hover.kind === 'dock' && w.state === 'dock' && w.dock === this.hover.index))) {
+        y -= 4;
+        scale *= 1.06;
+      }
       if (o.head && g.status === 'playing') {
         const ok = g.canLaunchFile(w.file) === 'ok';
         ctx.fillStyle = ok ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.45)';
@@ -900,7 +938,7 @@ export class BoardRenderer {
         ctx.fill();
       }
       const hidden = g.isHidden(w.id);
-      drawWagon(ctx, x, y, o.size * scale, {
+      drawWagonCached(ctx, x, y, o.size * scale, {
         color: w.rainbow ? '#ffffff' : g.level.palette[w.color] ?? '#999',
         drops: w.drops,
         hidden,
@@ -1064,7 +1102,7 @@ export class BoardRenderer {
       if (
         Math.abs(x - p.x) <= Math.max(colW / 2, L.depotWagon * 0.6) &&
         y >= p.y - L.depotWagon * 0.75 &&
-        y <= p.y + L.depotWagon * 0.75 + L.slotStep * 0.3
+        y <= L.depotPanel.y + L.depotPanel.h
       )
         return { kind: 'file', index: f };
     }
