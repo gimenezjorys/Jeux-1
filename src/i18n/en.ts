@@ -167,6 +167,7 @@ export const en = {
 
   'toast.saved': 'Saved',
   'toast.adFailed': 'No ad available right now',
+  'toast.adblock': 'Video rewards are unavailable because ads are blocked.',
   'toast.offline': 'Ready to play offline',
 } as const;
 

@@ -168,5 +168,6 @@ export const fr: Record<StringKey, string> = {
 
   'toast.saved': 'Sauvegardé',
   'toast.adFailed': 'Aucune pub disponible pour le moment',
+  'toast.adblock': 'Les récompenses vidéo sont indisponibles car les pubs sont bloquées.',
   'toast.offline': 'Prêt à jouer hors ligne',
 };

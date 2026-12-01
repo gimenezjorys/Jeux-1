@@ -27,6 +27,8 @@ export interface SessionHooks {
 const LAP_SECONDS = 5.6;
 
 export class Session {
+  /** Time multiplier (used by automated tests only). */
+  static speed = 1;
   game: Game;
   readonly level: LevelDef;
   readonly kind: SessionKind;
@@ -79,7 +81,7 @@ export class Session {
   // ---------------------------------------------------------------- loop
 
   update(dt: number): void {
-    dt = Math.min(dt, 0.1);
+    dt = Math.min(dt, 0.1) * Session.speed;
     this.clock += dt;
     if (!this.paused && this.game.status === 'playing') {
       this.playSeconds += dt;

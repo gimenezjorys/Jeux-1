@@ -5,7 +5,7 @@ import { coinPill, refreshCoins, pictureCanvas, wagonCanvas } from './common.ts'
 import { Session, type SessionKind } from '../game/session.ts';
 import type { BoardRenderer } from '../render/board.ts';
 import type { LevelDef } from '../engine/types.ts';
-import { getApp, persist, addCoins, spendCoins, boosterUnlocked, grantBoosterGifts, markSeen, vibrate } from '../app.ts';
+import { getApp, persist, addCoins, spendCoins, boosterUnlocked, grantBoosterGifts, markSeen, vibrate, rewardedAvailable, adsBlocked, applySettings } from '../app.ts';
 import { t, getLang, type StringKey } from '../i18n/index.ts';
 import { audio } from '../audio/audio.ts';
 import {
@@ -56,6 +56,11 @@ export async function startDaily(): Promise<void> {
   launch(level, { kind: 'daily', date, n: 35 });
 }
 
+/** Starts an arbitrary level definition (used by automated tests). */
+export function startCustom(level: LevelDef, n = 1): void {
+  launch(level, { kind: 'level', n });
+}
+
 function launch(level: LevelDef, kind: SessionKind): void {
   const app = getApp();
   const r = deps.renderer;
@@ -63,6 +68,7 @@ function launch(level: LevelDef, kind: SessionKind): void {
   let session!: Session;
   let tipEl: HTMLElement | null = null;
   let boosterEls: Partial<Record<BoosterId, HTMLButtonElement>> = {};
+  let adContinues = 0;
 
   const hud = h('div', { class: 'hud' });
   const bar = h('div', { class: 'boosters' });
@@ -197,12 +203,9 @@ function launch(level: LevelDef, kind: SessionKind): void {
       b.addEventListener('click', () => {
         s[key] = !s[key];
         b.setAttribute('aria-checked', String(s[key]));
-        if (key === 'sfx') audio.setSfxEnabled(s.sfx);
-        else {
-          audio.setMusicEnabled(s.music);
-          if (s.music) audio.startMusic();
-        }
         persist();
+        applySettings();
+        if (key === 'music' && s.music) audio.startMusic();
         audio.play('click');
       });
       return h('div', { class: 'setting' }, h('span', {}, label), b);
@@ -302,7 +305,8 @@ function launch(level: LevelDef, kind: SessionKind): void {
       } else deps.goMenu();
     }, 'btn teal big', { 'data-testid': 'next' });
     actions.push(next);
-    if (app.platform.hasAds) {
+    if (adsBlocked()) actions.push(h('p', { class: 'small-note' }, t('toast.adblock')));
+    if (rewardedAvailable()) {
       const dbl = button([svg(ICONS.film), t('win.double')], async () => {
         dbl.disabled = true;
         const ok = await app.platform.showRewarded();
@@ -341,7 +345,6 @@ function launch(level: LevelDef, kind: SessionKind): void {
     app.platform.gameplayStop();
     app.save.stats.losses++;
     persist();
-    let adUsed = 0;
     const actions: HTMLElement[] = [];
     const cont = () => {
       d.close();
@@ -360,12 +363,13 @@ function launch(level: LevelDef, kind: SessionKind): void {
         cont();
       }, 'btn teal', { disabled: app.save.coins < CONTINUE_COST, 'data-testid': 'continue-coins' }),
     );
-    if (app.platform.hasAds && adUsed < 2) {
+    if (adsBlocked()) actions.push(h('p', { class: 'small-note' }, t('toast.adblock')));
+    if (rewardedAvailable() && adContinues < 2) {
       actions.push(
         button([svg(ICONS.film), t('lose.continueAd')], async () => {
           const ok = await app.platform.showRewarded();
           if (ok) {
-            adUsed++;
+            adContinues++;
             cont();
           } else toast(t('toast.adFailed'));
         }, 'btn purple'),

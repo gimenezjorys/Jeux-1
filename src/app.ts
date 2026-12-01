@@ -32,11 +32,30 @@ export function persist(): void {
   a.store.save(a.save);
 }
 
+/** Platform-level mute (CrazyGames 'muteAudio' setting) overrides the in-game toggles. */
+export function siteMuted(): boolean {
+  const p = getApp().platform as Platform & { siteMuted?: () => boolean };
+  return typeof p.siteMuted === 'function' ? p.siteMuted() : false;
+}
+
+/** True when rewarded ads can be offered; false on platforms without ads or with an adblocker. */
+export function rewardedAvailable(): boolean {
+  const p = getApp().platform as Platform & { adblocked?: () => boolean };
+  return p.hasAds && !(typeof p.adblocked === 'function' && p.adblocked());
+}
+
+/** True when the platform has ads but an adblocker prevents them (a notice must be shown). */
+export function adsBlocked(): boolean {
+  const p = getApp().platform as Platform & { adblocked?: () => boolean };
+  return p.hasAds && typeof p.adblocked === 'function' && p.adblocked();
+}
+
 export function applySettings(): void {
   const a = getApp();
   const s = a.save.settings;
-  audio.setSfxEnabled(s.sfx);
-  audio.setMusicEnabled(s.music);
+  const muted = siteMuted();
+  audio.setSfxEnabled(s.sfx && !muted);
+  audio.setMusicEnabled(s.music && !muted);
   const nav = typeof navigator !== 'undefined' ? [...(navigator.languages ?? []), navigator.language ?? ''] : [];
   setLang(detectLang(s.lang, a.platform.language(), nav));
   document.documentElement.classList.toggle('colorblind', s.colorblind);

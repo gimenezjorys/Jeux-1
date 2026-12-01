@@ -1,10 +1,11 @@
 import './style.css';
 import { createPlatform } from './platform/index.ts';
 import { registerServiceWorker } from './platform/pwa.ts';
-import { initApp, getApp } from './app.ts';
+import { initApp, getApp, applySettings } from './app.ts';
 import { audio } from './audio/audio.ts';
 import { BoardRenderer } from './render/board.ts';
-import { initGameScreen, setAlbumKeys, activeSession } from './ui/game.ts';
+import { initGameScreen, setAlbumKeys, activeSession, startCustom } from './ui/game.ts';
+import { Session } from './game/session.ts';
 import { showMenu } from './ui/screens.ts';
 import { currentScreen, dialogOpen } from './ui/router.ts';
 import { loadImages } from './content/levels.ts';
@@ -15,6 +16,8 @@ async function boot(): Promise<void> {
   await platform.init();
   const app = initApp(platform);
   platform.onAdAudio = (muted) => audio.setSuspended(muted || document.hidden);
+  const cg = platform as typeof platform & { onSiteMute?: (m: boolean) => void };
+  if ('onSiteMute' in cg) cg.onSiteMute = () => applySettings();
 
   const canvas = document.getElementById('board') as HTMLCanvasElement;
   const renderer = new BoardRenderer(canvas);
@@ -70,7 +73,12 @@ async function boot(): Promise<void> {
   setTimeout(() => bootEl?.remove(), 400);
   registerServiceWorker();
   // expose a tiny debug/test hook (no secrets, read-only state)
-  (window as unknown as { __pt: unknown }).__pt = { app: getApp, session: () => activeSession };
+  (window as unknown as { __pt: unknown }).__pt = {
+    app: getApp,
+    session: () => activeSession,
+    setSpeed: (n: number) => (Session.speed = n),
+    startCustom,
+  };
 }
 
 boot().catch((e) => {

@@ -32,6 +32,9 @@ export function show(next: Screen): void {
     prev.destroy?.();
     const el = prev.el;
     el.classList.add('leaving');
+    el.setAttribute('aria-hidden', 'true');
+    el.querySelectorAll('[data-testid]').forEach((n) => n.removeAttribute('data-testid'));
+    el.querySelectorAll('.topbar .title').forEach((n) => n.classList.remove('title'));
     el.style.pointerEvents = 'none';
     setTimeout(() => el.remove(), 180);
   }
