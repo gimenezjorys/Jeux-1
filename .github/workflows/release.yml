@@ -1,0 +1,58 @@
+name: Release
+
+# Creates the tag v<package.json version> and a GitHub release with the
+# CrazyGames / itch / web zips, once per version, when main is updated.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: version
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          echo "tag=$v" >> "$GITHUB_OUTPUT"
+          if git rev-parse "$v" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.version.outputs.exists == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.version.outputs.exists == 'false'
+        run: npm ci
+      - if: steps.version.outputs.exists == 'false'
+        run: npm test
+      - if: steps.version.outputs.exists == 'false'
+        run: npm run package
+      - if: steps.version.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Paint Train ${{ steps.version.outputs.tag }}
+          body: |
+            Paint Train — cosy pixel-art painting puzzle.
+            100 verified levels + endless seeded levels, daily challenge with streaks, album of 185 pictures in 10 collections, cosmetic shop, boosters, English/French, colour-blind mode, offline PWA.
+
+            - `paint-train-crazygames.zip`: CrazyGames build (HTML5 SDK v3, ads + data module)
+            - `paint-train-itch.zip`: itch.io build (index.html at the root)
+            - `paint-train-web.zip`: standalone web build (PWA)
+
+            See PUBLISHING.md for the upload steps.
+          files: |
+            release/paint-train-crazygames.zip
+            release/paint-train-itch.zip
+            release/paint-train-web.zip
