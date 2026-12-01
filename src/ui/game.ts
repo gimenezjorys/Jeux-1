@@ -20,7 +20,7 @@ import {
   winCoins,
 } from '../content/economy.ts';
 import { CATALOG } from '../content/catalog.ts';
-import { chapterOf } from '../content/themes.ts';
+import { chapterOf, CHAPTERS } from '../content/themes.ts';
 import { getLevel, dailyLevel, todayKey, levelTier } from '../content/levels.ts';
 import type { BoosterId } from '../save/schema.ts';
 import { MYSTERY_FROM, DOUBLE_FROM, LINKS_FROM } from '../content/progression.ts';
@@ -71,6 +71,7 @@ function launch(level: LevelDef, kind: SessionKind): void {
   let adContinues = 0;
 
   const hud = h('div', { class: 'hud' });
+  hud.style.setProperty('--hud-ink', CHAPTERS[chapterOf(kind.n)].ink);
   const bar = h('div', { class: 'boosters' });
   const el = h('div', { class: 'screen game-screen' }, hud, bar);
 

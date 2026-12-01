@@ -4,7 +4,7 @@ import { registerServiceWorker } from './platform/pwa.ts';
 import { initApp, getApp, applySettings } from './app.ts';
 import { audio } from './audio/audio.ts';
 import { BoardRenderer } from './render/board.ts';
-import { initGameScreen, setAlbumKeys, activeSession, startCustom } from './ui/game.ts';
+import { initGameScreen, setAlbumKeys, activeSession, startCustom, startLevel } from './ui/game.ts';
 import { Session } from './game/session.ts';
 import { showMenu } from './ui/screens.ts';
 import { currentScreen, dialogOpen } from './ui/router.ts';
@@ -78,6 +78,7 @@ async function boot(): Promise<void> {
     session: () => activeSession,
     setSpeed: (n: number) => (Session.speed = n),
     startCustom,
+    startLevel,
   };
 }
 

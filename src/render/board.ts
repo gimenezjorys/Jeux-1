@@ -334,27 +334,32 @@ export class BoardRenderer {
       ctx.lineWidth = Math.max(1, gauge * 0.12);
       ctx.stroke();
     }
-    // gate: little station arch at the bottom-left corner
-    const g = stationPoint(L, lv.w, lv.h, P - 1);
-    const s0 = stationPoint(L, lv.w, lv.h, 0);
-    const cx = (g.x + s0.x) / 2 - L.railWagon * 0.15;
-    const cy = (g.y + s0.y) / 2 + L.railWagon * 0.15;
+    // gate: little station house at the bottom-left corner
     ctx.save();
     ctx.translate(L.gx - L.ro, L.gy + L.gh + L.ro);
-    const a = L.railWagon * 0.75;
-    ctx.fillStyle = this.theme.accent;
-    ctx.globalAlpha = 0.9;
-    rr(ctx, -a * 0.75, -a * 0.75, a * 1.5, a * 1.5, a * 0.45);
+    const a = Math.max(14, L.railWagon * 0.7);
+    ctx.fillStyle = 'rgba(80,50,30,0.15)';
+    ctx.beginPath();
+    ctx.ellipse(0, a * 0.62, a * 0.8, a * 0.18, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `700 ${a * 0.8}px Fredoka Variable, system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('▶', a * 0.05, a * 0.02);
+    ctx.fillStyle = '#fffaf1';
+    ctx.strokeStyle = shade(this.theme.accent, -0.3);
+    ctx.lineWidth = 2;
+    rr(ctx, -a * 0.55, -a * 0.1, a * 1.1, a * 0.7, a * 0.12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = this.theme.accent;
+    ctx.beginPath();
+    ctx.moveTo(-a * 0.72, -a * 0.05);
+    ctx.lineTo(0, -a * 0.62);
+    ctx.lineTo(a * 0.72, -a * 0.05);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = shade(this.theme.accent, -0.25);
+    rr(ctx, -a * 0.16, a * 0.15, a * 0.32, a * 0.45, a * 0.1);
+    ctx.fill();
     ctx.restore();
-    void cx;
-    void cy;
   }
 
   private cellRect(i: number): { x: number; y: number; s: number } {

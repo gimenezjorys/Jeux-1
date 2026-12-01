@@ -72,7 +72,7 @@ export const ICONS = {
 };
 
 /** Coin icon (filled, colourful). */
-export const COIN_SVG = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f7b731"/><circle cx="12" cy="12" r="7.2" fill="#ffd45c"/><path d="M12 7.5v9M9.5 9.5c0-1 1-1.8 2.5-1.8s2.5.6 2.5 1.6c0 2.4-5 1.4-5 4 0 1 1 1.9 2.5 1.9s2.5-.8 2.5-1.8" stroke="#c98a0b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+export const COIN_SVG = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12.6" r="10" fill="#e09b12"/><circle cx="12" cy="11.4" r="10" fill="#ffc93c"/><circle cx="12" cy="11.4" r="7.4" fill="#ffdb6e"/><path d="M12 6.6l1.5 3.1 3.4.5-2.45 2.4.58 3.4L12 14.4 8.97 16l.58-3.4L7.1 10.2l3.4-.5z" fill="#f0a91c"/></svg>`;
 
 /** Booster icons. */
 export const BOOSTER_SVG: Record<string, string> = {

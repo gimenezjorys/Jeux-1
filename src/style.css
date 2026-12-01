@@ -214,8 +214,14 @@ body {
   font-weight: 650;
 }
 
-.coin-badge .coin {
+.coin {
   display: inline-flex;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.coin-badge .coin {
   width: 1.25em;
   height: 1.25em;
 }
@@ -458,7 +464,7 @@ body {
 }
 
 .page .inner {
-  max-width: 760px;
+  max-width: 640px;
   margin: 0 auto;
 }
 
@@ -504,7 +510,8 @@ body {
 
 .levels {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 76px));
+  justify-content: space-around;
   gap: 12px;
   padding: 14px 16px 18px;
 }
@@ -619,6 +626,7 @@ body {
 }
 
 .hud .lvl-title {
+  color: var(--hud-ink, var(--ink));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -884,6 +892,7 @@ body {
 
 .setting {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -1102,4 +1111,51 @@ body {
     animation-duration: 0.001s !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+.hero {
+  margin: 2vh auto 0;
+  background: #fff;
+  border-radius: 22px;
+  padding: 12px;
+  box-shadow: var(--shadow);
+  transform: rotate(-3deg);
+  position: relative;
+  animation: hero-bob 4s ease-in-out infinite;
+}
+
+.hero canvas {
+  display: block;
+}
+
+.hero .hero-tag {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(3deg);
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+@keyframes hero-bob {
+  50% {
+    transform: rotate(-1deg) translateY(-6px);
+  }
+}
+
+@media (max-height: 700px) {
+  .hero {
+    display: none;
+  }
+}
+
+.daily-icon {
+  display: flex;
+  justify-content: center;
+  color: var(--pink);
+}
+
+.daily-icon .icon {
+  width: 72px;
+  height: 72px;
 }

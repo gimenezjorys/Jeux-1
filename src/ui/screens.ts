@@ -1,14 +1,15 @@
 /** Menu, level map, settings, credits and daily challenge screens. */
 import { h, button, svg, ICONS, toast } from './dom.ts';
 import { show, dialog, confirmDialog } from './router.ts';
-import { coinPill, refreshCoins, topBar, wagonCanvas } from './common.ts';
+import { coinPill, refreshCoins, topBar, wagonCanvas, pictureCanvas } from './common.ts';
 import { getApp, persist, applySettings } from '../app.ts';
 import { t, getLang, type StringKey } from '../i18n/index.ts';
 import { audio } from '../audio/audio.ts';
 import { startLevel, startDaily } from './game.ts';
 import { showAlbum } from './album.ts';
 import { showShop } from './shop.ts';
-import { todayKey, levelTier, fixedLevelCount } from '../content/levels.ts';
+import { todayKey, levelTier, fixedLevelCount, fixedLevel } from '../content/levels.ts';
+import { mix } from '../render/colors.ts';
 import { CHAPTERS } from '../content/themes.ts';
 import { LEVELS_PER_CHAPTER } from '../content/progression.ts';
 import { APP_VERSION } from '../platform/pwa.ts';
@@ -54,6 +55,7 @@ export function showMenu(): void {
     h('div', { class: 'corner right' }, button(svg(ICONS.gear), () => showSettings(), 'btn ghost round', { 'aria-label': t('menu.settings'), 'data-testid': 'settings' })),
     h('div', { class: 'logo' }, title, h('p', {}, t('app.tagline'))),
     h('div', { class: 'track' }, h('div', { class: 'rail' }), train),
+    hero(current),
     h(
       'div',
       { class: 'menu-main' },
@@ -80,13 +82,22 @@ export function showMenu(): void {
   audio.setMusicMood(0);
 }
 
+/** Pale preview of the next picture to paint. */
+function hero(n: number): HTMLElement | null {
+  if (n > fixedLevelCount) return null;
+  const lv = fixedLevel(n);
+  const pale = lv.palette.map((c) => mix(c, '#ffffff', 0.5));
+  const c = pictureCanvas(pale, lv.cells, lv.w, lv.h, 120);
+  return h('div', { class: 'hero', 'aria-hidden': 'true' }, c, h('span', { class: 'pill hero-tag' }, t('menu.level', { n })));
+}
+
 function openDaily(): void {
   const save = getApp().save;
   const done = save.daily.last === todayKey();
   const d = dialog({
     title: t('daily.title'),
     body: [
-      h('div', { class: 'intro-art', html: `<svg viewBox="0 0 24 24" style="width:80px;height:80px;color:#ff7aa8">${ICONS.calendar.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>` }),
+      h('div', { class: 'daily-icon' }, svg(ICONS.calendar)),
       done ? t('daily.done') : t('daily.text'),
       h('p', { class: 'small-note' }, t('daily.streak', { n: save.daily.streak, b: save.daily.best })),
     ],
