@@ -6,6 +6,7 @@ import { audio } from './audio/audio.ts';
 import { BoardRenderer } from './render/board.ts';
 import { initGameScreen, setAlbumKeys, activeSession, startCustom, startLevel } from './ui/game.ts';
 import { Session } from './game/session.ts';
+import { expand } from './engine/solver.ts';
 import { showMenu } from './ui/screens.ts';
 import { currentScreen, dialogOpen } from './ui/router.ts';
 import { loadImages } from './content/levels.ts';
@@ -79,6 +80,10 @@ async function boot(): Promise<void> {
     setSpeed: (n: number) => (Session.speed = n),
     startCustom,
     startLevel,
+    bestMove: () => {
+      const s = activeSession;
+      return s ? (expand(s.game)[0]?.move ?? null) : null;
+    },
   };
 }
 
