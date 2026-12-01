@@ -1,0 +1,579 @@
+{
+"pear": [
+12
+],
+"lemon": [
+12
+],
+"banana": [
+12,
+16,
+20,
+24
+],
+"grapes": true,
+"peach": [
+12,
+16
+],
+"pineapple": true,
+"coconut": true,
+"mango": [
+12,
+16
+],
+"blueberries": [
+16,
+20
+],
+"melon": true,
+"ear-of-corn": [
+12,
+16,
+20
+],
+"eggplant": [
+12
+],
+"pizza": [
+12
+],
+"hamburger": [
+12
+],
+"french-fries": true,
+"hot-dog": [
+12,
+16
+],
+"taco": [
+12
+],
+"bread": [
+12
+],
+"pancakes": [
+12,
+16
+],
+"sushi": true,
+"cooking": [
+12
+],
+"fried-shrimp": true,
+"doughnut": [
+12
+],
+"birthday-cake": [
+12
+],
+"cupcake": [
+12
+],
+"lollipop": [
+12
+],
+"candy": [
+12
+],
+"soft-ice-cream": [
+12,
+16,
+20
+],
+"shaved-ice": [
+12
+],
+"chocolate-bar": [
+12,
+16
+],
+"custard": [
+12,
+16
+],
+"hot-beverage": [
+12
+],
+"bubble-tea": [
+12
+],
+"tropical-drink": [
+12,
+16
+],
+"teapot": [
+12
+],
+"dog-face": [
+12
+],
+"cat-face": [
+12
+],
+"fox": true,
+"panda": [
+12,
+16
+],
+"koala": [
+12,
+16
+],
+"tiger-face": true,
+"lion": [
+12
+],
+"cow-face": [
+12,
+16
+],
+"pig-face": [
+12,
+16,
+20,
+24
+],
+"frog": [
+12
+],
+"monkey-face": [
+12
+],
+"rabbit-face": [
+12
+],
+"bear": [
+12,
+16,
+20
+],
+"hamster": [
+12,
+16
+],
+"chicken": [
+12,
+16,
+20,
+24
+],
+"penguin": [
+12
+],
+"owl": [
+12,
+16
+],
+"unicorn": [
+12,
+16
+],
+"turtle": [
+12
+],
+"snail": [
+12
+],
+"butterfly": [
+12
+],
+"lady-beetle": [
+12
+],
+"honeybee": [
+12
+],
+"mouse-face": [
+12
+],
+"hedgehog": [
+12
+],
+"sloth": [
+12,
+16
+],
+"giraffe": [
+12,
+16
+],
+"zebra": true,
+"flamingo": [
+16
+],
+"parrot": [
+12
+],
+"peacock": [
+12,
+16
+],
+"duck": [
+12
+],
+"dragon": [
+12,
+16,
+20
+],
+"t-rex": [
+12
+],
+"sauropod": [
+12
+],
+"crocodile": true,
+"tropical-fish": [
+12
+],
+"blowfish": true,
+"octopus": [
+12
+],
+"shrimp": [
+12,
+16
+],
+"spouting-whale": [
+12,
+16
+],
+"whale": [
+12,
+16
+],
+"dolphin": true,
+"jellyfish": [
+12
+],
+"spiral-shell": true,
+"coral": [
+12,
+16,
+20
+],
+"lobster": [
+12
+],
+"squid": [
+16
+],
+"otter": true,
+"sailboat": [
+12
+],
+"tulip": [
+12
+],
+"rose": [
+12,
+16,
+20
+],
+"hibiscus": [
+12
+],
+"cherry-blossom": [
+12
+],
+"palm-tree": [
+12
+],
+"four-leaf-clover": [
+12
+],
+"maple-leaf": [
+12
+],
+"herb": [
+12,
+16
+],
+"sun": [
+12,
+16
+],
+"rainbow": [
+12
+],
+"fire": [
+12
+],
+"snowman": [
+12,
+16,
+20
+],
+"umbrella": [
+12
+],
+"light-bulb": [
+12
+],
+"gem-stone": [
+12
+],
+"crown": [
+12
+],
+"bell": [
+12,
+16
+],
+"wrapped-gift": [
+12
+],
+"balloon": [
+12
+],
+"party-popper": [
+12,
+16,
+20
+],
+"alarm-clock": [
+12
+],
+"camera": [
+12,
+16,
+20
+],
+"teddy-bear": [
+12,
+16
+],
+"guitar": [
+12,
+16
+],
+"trumpet": [
+12,
+16,
+20
+],
+"drum": [
+12,
+16
+],
+"artist-palette": [
+12,
+16
+],
+"paintbrush": [
+12,
+16
+],
+"lipstick": [
+12,
+16
+],
+"sunglasses": [
+12,
+16
+],
+"crayon": [
+12
+],
+"books": [
+12,
+16,
+20
+],
+"magnet": [
+12
+],
+"mobile-phone": [
+12,
+16
+],
+"watch": [
+12
+],
+"sparkling-heart": [
+12
+],
+"heart-with-ribbon": [
+12
+],
+"crystal-ball": [
+12
+],
+"tent": [
+12,
+16
+],
+"castle": [
+12
+],
+"moai": true,
+"ghost": [
+12,
+16
+],
+"robot": [
+12
+],
+"automobile": [
+12
+],
+"bus": [
+12,
+16
+],
+"taxi": [
+12
+],
+"fire-engine": [
+12,
+16
+],
+"police-car": [
+12
+],
+"racing-car": [
+12,
+16,
+20,
+24
+],
+"bicycle": [
+12,
+16
+],
+"kick-scooter": [
+12
+],
+"ship": [
+12
+],
+"airplane": [
+12
+],
+"helicopter": [
+12
+],
+"locomotive": [
+12
+],
+"tractor": [
+12
+],
+"delivery-truck": [
+12
+],
+"motor-scooter": [
+12,
+16,
+20
+],
+"ambulance": [
+12
+],
+"canoe": [
+12,
+16,
+20,
+24
+],
+"carousel-horse": [
+12
+],
+"ferris-wheel": [
+12,
+16,
+20
+],
+"rocket": [
+12
+],
+"ringed-planet": [
+12
+],
+"alien": [
+12
+],
+"alien-monster": [
+16
+],
+"flying-saucer": [
+12
+],
+"comet": [
+12
+],
+"full-moon-face": [
+12
+],
+"new-moon-face": true,
+"satellite": true,
+"telescope": [
+12
+],
+"astronaut": [
+12,
+16
+],
+"shooting-star": [
+12
+],
+"sun-with-face": [
+12
+],
+"globe-showing-europe-africa": [
+12,
+16
+],
+"soccer-ball": [
+12,
+16
+],
+"basketball": [
+12,
+16
+],
+"tennis": [
+12,
+16
+],
+"bowling": [
+12,
+16,
+20
+],
+"kite": [
+12
+],
+"yo-yo": [
+12,
+16,
+20
+],
+"puzzle-piece": [
+12,
+16
+],
+"game-die": true,
+"ping-pong": [
+12
+],
+"ice-skate": [
+12,
+16
+],
+"roller-skate": [
+12
+],
+"skateboard": [
+12,
+16
+],
+"video-game": [
+12,
+16
+],
+"joystick": [
+12
+]
+}
