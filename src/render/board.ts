@@ -89,7 +89,7 @@ export class BoardRenderer {
   /** Callback when a paint drop lands (sound/haptics). */
   onLand: (cell: number, color: number) => void = () => {};
   private dockCount = 0;
-  private gridKey = '';
+
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -135,7 +135,7 @@ export class BoardRenderer {
     const lv = this.game.level;
     this.dockCount = this.game.docks.length;
     this.L = computeLayout(this.cssW, this.cssH, lv.w, lv.h, this.game.files.length, this.dockCount);
-    this.gridKey = `${this.cssW}x${this.cssH}`;
+
     for (const c of [this.base, this.paintLayer]) {
       c.width = this.canvas.width;
       c.height = this.canvas.height;
@@ -371,15 +371,17 @@ export class BoardRenderer {
     const { x, y, s } = this.cellRect(i);
     const inset = s * 0.06;
     const need = this.game.need[i];
-    ctx.fillStyle = mix(col, this.theme.board, 0.72);
-    rr(ctx, x + inset, y + inset, s - inset * 2, s - inset * 2, s * 0.22);
+    const inset2 = s * 0.1;
+    ctx.fillStyle = mix(col, this.theme.board, 0.56);
+    rr(ctx, x + inset2, y + inset2, s - inset2 * 2, s - inset2 * 2, s * 0.24);
     ctx.fill();
+    void inset;
     if (need > 1) {
       // double coat: diagonal stripes
       ctx.save();
-      rr(ctx, x + inset, y + inset, s - inset * 2, s - inset * 2, s * 0.22);
+      rr(ctx, x + inset2, y + inset2, s - inset2 * 2, s - inset2 * 2, s * 0.24);
       ctx.clip();
-      ctx.strokeStyle = mix(col, this.theme.board, 0.45);
+      ctx.strokeStyle = mix(col, this.theme.board, 0.3);
       ctx.lineWidth = Math.max(1, s * 0.12);
       for (let k = -1; k <= 2; k++) {
         ctx.beginPath();
@@ -390,9 +392,9 @@ export class BoardRenderer {
       ctx.restore();
     } else if (s >= 10) {
       // subtle paper texture dot
-      ctx.fillStyle = mix(col, this.theme.board, 0.6);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.beginPath();
-      ctx.arc(x + s * 0.68, y + s * 0.32, s * 0.07, 0, Math.PI * 2);
+      ctx.arc(x + s * 0.66, y + s * 0.34, s * 0.07, 0, Math.PI * 2);
       ctx.fill();
     }
     if (this.opts.colorblind && s >= 9) {
@@ -771,7 +773,7 @@ export class BoardRenderer {
       case 'queue': {
         const f = g.files[w.file];
         const idx = f.indexOf(w.id);
-        const slot = Math.min(idx, L.visibleSlots);
+        const slot = Math.min(idx, L.visibleSlots - 1);
         const base = L.files[w.file];
         return { p: { x: base.x, y: base.y + slot * L.slotStep }, size: L.depotWagon, rail: false, facing: -1 };
       }
@@ -821,7 +823,7 @@ export class BoardRenderer {
       // queued wagons beyond the visible slots are hidden behind the last one
       if (w.state === 'queue') {
         const idx = g.files[w.file].indexOf(w.id);
-        if (idx > L.visibleSlots) continue;
+        if (idx >= L.visibleSlots) continue;
       }
       const tgt = this.targetFor(w, frac);
       if (!tgt) continue;
@@ -923,10 +925,10 @@ export class BoardRenderer {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     counts.forEach((c, f) => {
-      const extra = c - (L.visibleSlots + 1);
+      const extra = c - L.visibleSlots;
       if (extra > 0) {
         const p = L.files[f];
-        const y = p.y + L.visibleSlots * L.slotStep + L.depotWagon * 0.6;
+        const y = p.y + (L.visibleSlots - 1) * L.slotStep + L.depotWagon * 0.62;
         ctx.fillStyle = 'rgba(90,70,60,0.75)';
         ctx.fillText(`+${extra}`, p.x, Math.min(y, L.depotPanel.y + L.depotPanel.h - 8));
       }

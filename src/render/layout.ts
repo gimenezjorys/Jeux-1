@@ -107,7 +107,7 @@ export function computeLayout(
   const colW = depotPanel.w / nFiles;
   const depotWagon = Math.max(30, Math.min(62, colW * 0.62, depotPanel.h / 2.6));
   const slotStep = depotWagon * 1.08;
-  const visibleSlots = Math.max(1, Math.floor((depotPanel.h - depotWagon * 0.4) / slotStep));
+  const visibleSlots = Math.max(1, Math.floor((depotPanel.h - depotWagon * 0.5) / slotStep));
   const files: Pt[] = [];
   for (let f = 0; f < nFiles; f++)
     files.push({ x: depotPanel.x + colW * (f + 0.5), y: depotPanel.y + depotWagon * 0.62 });

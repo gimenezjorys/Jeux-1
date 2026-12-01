@@ -18,7 +18,7 @@ const data = JSON.parse(readFileSync('src/content/images.json', 'utf8')) as Imag
 const byKey = new Map(data.images.map((i) => [i.key, i]));
 
 /** Hand-picked simple pictures for the tutorial levels. */
-const TUTORIAL = ['red-heart', 'red-apple', 'cherries'];
+const TUTORIAL = ['cherries', 'tangerine', 'red-apple'];
 
 function colorsAt(e: ImageEntry, size: number): number {
   return pickSize(e, size)?.p.length ?? 0;

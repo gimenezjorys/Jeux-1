@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Paint Train</title>
+    <meta name="description" content="Paint Train: a cosy pixel-art painting puzzle. Send paint wagons around the rails and colour the picture." />
+    <meta name="theme-color" content="#f7b267" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./icons/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <style>
+      html,body{margin:0;height:100%;background:#fff4dc;overflow:hidden}
+      #boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+        background:radial-gradient(circle at 50% 35%,#fff9ec,#ffe2b8);font-family:ui-rounded,system-ui,sans-serif;color:#4a3728;z-index:100;transition:opacity .35s}
+      #boot.hide{opacity:0;pointer-events:none}
+      #boot img{width:112px;height:112px;border-radius:28px;box-shadow:0 10px 30px rgba(90,60,30,.2);animation:boot-bob 1.6s ease-in-out infinite}
+      #boot .bar{width:180px;height:10px;border-radius:6px;background:#f3dcbc;overflow:hidden}
+      #boot .bar i{display:block;height:100%;width:40%;border-radius:6px;background:linear-gradient(90deg,#ff9a3c,#ff7aa8);animation:boot-load 1.1s ease-in-out infinite}
+      #boot b{font-size:28px;letter-spacing:.02em}
+      @keyframes boot-bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+      @keyframes boot-load{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+    </style>
+  </head>
+  <body>
+    <canvas id="board" aria-label="Paint Train board"></canvas>
+    <div id="ui"></div>
+    <div id="boot" role="status" aria-label="Loading"><img src="./icons/icon-192.png" alt="" /><b>Paint Train</b><div class="bar"><i></i></div></div>
+    <noscript>Paint Train needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

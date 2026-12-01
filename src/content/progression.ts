@@ -23,7 +23,7 @@ export function tierFor(n: number): Tier {
 
 /** Target picture size (longest side) for a level. */
 export function sizeFor(n: number, tier: Tier): number {
-  if (n <= 2) return 12;
+  if (n <= 1) return 12;
   if (n <= 6) return 16;
   let s: number;
   if (n <= 20) s = 16;

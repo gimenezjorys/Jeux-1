@@ -47,7 +47,7 @@ interface Cluster {
 export function quantize(
   pixels: RGB[],
   maxColors: number,
-  opts: { minDelta?: number; minShare?: number; minCount?: number } = {},
+  opts: { minDelta?: number; minShare?: number; minCount?: number; separate?: number } = {},
 ): { palette: RGB[]; index: number[] } {
   const minDelta = opts.minDelta ?? 20;
   const minShare = opts.minShare ?? 0.012;
@@ -174,7 +174,6 @@ export function quantize(
     }
     break;
   }
-  const palette = clusters.map((c) => c.rgb);
   const plabs = clusters.map((c) => c.lab);
   const index = labs.map((l) => {
     let best = 0;
@@ -188,5 +187,38 @@ export function quantize(
     });
     return best;
   });
+  // Readability: push apart colours that are still too close (in lightness), keeping hue.
+  const sep = opts.separate ?? 30;
+  const outLab = plabs.map((l) => [...l] as Lab);
+  for (let it = 0; it < 30; it++) {
+    let moved = false;
+    for (let i = 0; i < outLab.length; i++)
+      for (let j = i + 1; j < outLab.length; j++) {
+        const d = deltaE(outLab[i], outLab[j]);
+        if (d >= sep) continue;
+        const [a, b] = outLab[i][0] >= outLab[j][0] ? [outLab[i], outLab[j]] : [outLab[j], outLab[i]];
+        const push = Math.min(4, (sep - d) / 2 + 0.5);
+        a[0] = Math.min(97, a[0] + push);
+        b[0] = Math.max(12, b[0] - push);
+        moved = true;
+      }
+    if (!moved) break;
+  }
+  const palette = outLab.map(labToRgb);
   return { palette, index };
+}
+
+export function labToRgb([L, a, b]: Lab): RGB {
+  let y = (L + 16) / 116;
+  let x = a / 500 + y;
+  let z = y - b / 200;
+  const f = (t: number) => (t * t * t > 0.008856 ? t * t * t : (t - 16 / 116) / 7.787);
+  x = f(x) * 0.95047;
+  y = f(y);
+  z = f(z) * 1.08883;
+  const R = x * 3.2406 + y * -1.5372 + z * -0.4986;
+  const G = x * -0.9689 + y * 1.8758 + z * 0.0415;
+  const B = x * 0.0557 + y * -0.204 + z * 1.057;
+  const g = (c: number) => 255 * Math.max(0, Math.min(1, c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055));
+  return [g(R), g(G), g(B)];
 }
