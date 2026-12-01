@@ -84,7 +84,7 @@ export function showMenu(): void {
 function hero(n: number): HTMLElement | null {
   if (n > fixedLevelCount) return null;
   const lv = fixedLevel(n);
-  const pale = lv.palette.map((c) => mix(c, '#ffffff', 0.5));
+  const pale = lv.palette.map((c) => mix(c, '#ffffff', 0.3));
   const c = pictureCanvas(pale, lv.cells, lv.w, lv.h, 120);
   return h('div', { class: 'hero', 'aria-hidden': 'true' }, c, h('span', { class: 'pill hero-tag' }, t('menu.level', { n })));
 }

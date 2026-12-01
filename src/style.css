@@ -1263,3 +1263,15 @@ html {
     mask-image: linear-gradient(90deg, #000 88%, transparent);
   }
 }
+
+/* Large desktop screens: scale the DOM interface up (the board scales by itself). */
+@media (min-width: 1500px) and (min-height: 900px) {
+  .screen.menu > *,
+  .page .topbar,
+  .page .scroll,
+  .overlay .dialog,
+  .hud,
+  #toast {
+    zoom: 1.3;
+  }
+}
